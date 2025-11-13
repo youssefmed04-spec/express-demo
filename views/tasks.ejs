@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Liste des tâches</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <h1>Tâches (Total : <%= total %>)</h1>
+
+  <form id="taskForm">
+    <input type="text" id="title" placeholder="Nouvelle tâche">
+    <button type="submit">Ajouter</button>
+  </form>
+
+  <ul id="taskList">
+    <% tasks.forEach(task => { %>
+      <li><%= task.title %> - <%= task.done ? "✅" : "⏳" %></li>
+    <% }) %>
+  </ul>
+
+  <script>
+  document.getElementById('taskForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = document.getElementById('title').value;
+
+    const res = await fetch('/api/tasks', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ title })
+    });
+
+    if (res.ok) {
+      location.reload();
+    } else {
+      const err = await res.json();
+      alert(err.error);
+    }
+  });
+  </script>
+
+  <a href="/">Retour à l'accueil</a>
+</body>
+</html>
